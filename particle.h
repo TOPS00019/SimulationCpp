@@ -6,14 +6,32 @@
 struct Vec2{
     double x;
     double y;
-    double norm(){
-        return std::pow(x*x + y*y, 1/2);
+    double norm() const {
+        return std::sqrt(x*x + y*y);
     }
-    Vec2* sum(const Vec2* other){
-        this->x += other->x;
-        this->y += other->y;
-        return this;
+    Vec2 operator+(const Vec2& other) const{
+        Vec2 tmp = {};
+        tmp.x = this->x + other.x;
+        tmp.y = this->y + other.y;
+        return tmp;
     }
+    Vec2 operator-(const Vec2& other) const{
+        Vec2 tmp = {};
+        tmp.x = this->x - other.x;
+        tmp.y = this->y - other.y;
+        return tmp;
+    }
+
+    Vec2 operator*(const double l) const{
+        Vec2 tmp = {};
+        tmp.x = this->x * l;
+        tmp.y = this->y * l;
+        return tmp;
+    }
+    double operator*(const Vec2& other) const{
+        return this->x*other.x + this->y*other.y;
+    }
+
 };
 
 class Particle

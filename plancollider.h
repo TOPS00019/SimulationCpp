@@ -7,7 +7,7 @@ class PlanCollider : public MyCollider
 {
 public:
     PlanCollider(Vec2 p, Vec2 n);
-    StaticConstraint checkContact(const Particle& particle);
+    auto checkContact(Particle& particle);
 
 
 
