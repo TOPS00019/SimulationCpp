@@ -4,6 +4,7 @@
 #include "context.h"
 #include <QOpenGLWidget>
 #include <QTimer>
+#include <QKeyEvent>
 
 class DrawArea : public QOpenGLWidget
 
@@ -14,6 +15,7 @@ public:
     void paintEvent(QPaintEvent *event) override;
 
     void mouseDoubleClickEvent(QMouseEvent* event) override;
+    void keyPressEvent(QKeyEvent *event) override;
 
     void animate();
 

@@ -37,6 +37,14 @@ set(PROJECT_SOURCES
         plancollider.h
         mycollider.h
         mycollider.cpp
+        particlecollisionconstraint.h
+        particlecollisionconstraint.cpp
+        rectanglecollider.h
+        rectanglecollider.cpp
+        particlelinkconstraint.h
+        particlelinkconstraint.cpp
+
+
 
 
 )
@@ -45,6 +53,10 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(projet1
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
+
+
+
+
 
 
     )

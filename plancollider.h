@@ -6,18 +6,18 @@
 class PlanCollider : public MyCollider
 {
 public:
+    PlanCollider();
     PlanCollider(Vec2 p, Vec2 n);
-    auto checkContact(Particle& particle);
+    void checkContact(Particle& particle);
 
+
+    Vec2 p;
+    Vec2 n;
 
 
 private:
-    // Vec2 leftUpCorner;
-    // Vec2 rightUpCorner;
-    // Vec2 leftDownCorner;
-    // Vec2 rightDownCorner;
-    Vec2 p;
-    Vec2 n;
+
+
 };
 
 #endif // PLANCOLLIDER_H

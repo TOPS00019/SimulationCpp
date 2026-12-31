@@ -1,97 +1,161 @@
 #include "context.h"
-
+#include "particlecollisionconstraint.h"
+#include "particlelinkconstraint.h"
 #include <QPainter>
 #include <QMouseEvent>
+
+
+
+void Context::createRectangle(Vec2 p1, Vec2 p2, Vec2 p3, Vec2 p4){
+    this->rectangleColliders.push_back(RectangleCollider(p1,p2,p3,p4));
+}
 
 
 
 Context::Context()
 
 {
+    Vec2 p1 = {0,0};
+    Vec2 p2 = {10,0};
+    Vec2 p3 = {0,550};
+    Vec2 p4 = {10,550};
+    this->createRectangle(p1, p2, p3, p4);
+    p1 = {700,0};
+    p2 = {710,0};
+    p3 = {700,550};
+    p4 = {710,550};
+    this->createRectangle(p1, p2, p3, p4);
+    p1 = {0,0};
+    p2 = {710,0};
+    p3 = {0,10};
+    p4 = {710,10};
+    this->createRectangle(p1, p2, p3, p4);
+    p1 = {0,550};
+    p2 = {710,550};
+    p3 = {0,560};
+    p4 = {710,560};
+    this->createRectangle(p1, p2, p3, p4);
+    p1 = {10,200};
+    p2 = {500,550};
+    p3 = {0,200};
+    p4 = {500,560};
+    this->createRectangle(p1, p2, p3, p4);
 
 }
 
 
+
+
 Context::~Context(){
-    for(int i=0; i<this->nbParticles; i++){
-        delete(this->particles[i]);
-    }
+    // for(int i=0; i<this->nbParticles; i++){
+    //     delete(this->particles[i]);
+    // }
 }
 
 
 void Context::createParticle(Vec2 pos){
-    if(nbParticles < 100){
-        this->particles[nbParticles] = new Particle(pos, Vec2{0,0});
-        this->nbParticles++;
+        this->particles.push_back(Particle(pos, Vec2{0,0}));
+}
+
+void Context::createLinkedParticles(int n, Vec2 pos){
+    double nbParticles = this->particles.size();
+    for(int i=0; i<n ; i++){
+        this->createParticle(pos + Vec2{(double)20*(i),(double) 20*(i)});
+        for(int j=0 ; j<n ; j++){
+            if(i !=j){
+                this->particles.back().links.push_back(nbParticles + j);
+            }
+        }
     }
+
 }
 
 
 
-// void Context::paintEvent(QPaintEvent *e){
-//     QPainter p(this);
-//     p.fillRect(rect(),QBrush(Qt::white));
-
-
-//     for(int i=0; i<this->nbParticles; i++){
-//         QRectF target(
-//             this->particles[i]->pos.x - this->particles[i]->radius, this->particles[i]->pos.y - this->particles[i]->radius,
-//             2.0F*this->particles[i]->radius, 2.0F*this->particles[i]->radius);
-//         p.setPen(Qt::red);
-//         p.setBrush(QBrush(Qt::red));
-//         p.drawEllipse(target);
-//     }
-// }
-
-
-// void Context::mouseDoubleClickEvent(QMouseEvent* event)
-// {
-
-//     this->createParticle(Vec2{event->position().x(),event->position().y()});
-//     update();
-// }
-
-
 void Context::applyGravity(float dt){
     Vec2 g = {0.0,10.0};
-    for(int i=0; i<this->nbParticles; i++){
-        this->particles[i]->velocity.y += dt * g.y;
-        this->particles[i]->pos.y += dt * this->particles[i]->velocity.y;
+    double nbParticles = this->particles.size();
+    for(int i=0; i<nbParticles; i++){
+        this->particles[i].velocity.y += dt * g.y;
+        this->particles[i].pos.y += dt * this->particles[i].velocity.y;
     }
 }
 
 
 
 void Context::updatePhysicalSystem(){
-    this->applyGravity(0.016f);
-    this->checkContacts();
+    double dt = 0.016f;
+    this->applyGravity(dt);
+    double nbParticles = this->particles.size();
+    double nbPlans = this->rectangleColliders.size();
+    for(int i=0; i<nbPlans; i++){
+        for(int j=0; j<nbParticles; j++){
+            this->rectangleColliders[i].checkContact(this->particles[j]);
+        }
+    }
+    this->checkCollisions();
+    for(int i=0; i<nbParticles; i++){
+        this->particles[i].pos = this->particles[i].pos + this->particles[i].velocity*dt;
+        this->particles[i].limitSpeed(200);
+    }
 
 }
-
-
 
 double distance(Vec2 p1, Vec2 p2){
-    return std::pow((p1.x-p2.x)*(p1.x-p2.x) + (p1.y-p2.y)*(p1.y-p2.y),1/2);
+    return (p1-p2).norm();
 }
 
-Vec2 diff(Vec2 p1, Vec2 p2){
-    Vec2 p3;
-    p3.x = p1.x - p2.x;
-    p3.y = p1.y - p2.y;
-    return p3;
+void Context::checkCollisions(){
+    int nbParticles = this->particles.size();
+    double nbIterations = 1;
+    std::vector<std::vector<Particle*>> linkedParticles;
+    std::vector<bool> checkedParticle(nbParticles, false);
+    for(int i=0; i<nbParticles ; i++){
+        if(checkedParticle[i] == false){
+            std::vector<Particle*> linkedTo;
+            checkedParticle[i] = true;
+            linkedTo.push_back(&this->particles[i]);
+            for(int p : this->particles[i].links){
+                linkedTo.push_back(&this->particles[p]);
+                checkedParticle[p] = true;
+            }
+            linkedParticles.push_back(linkedTo);
+
+        }
+
+    }
+    for(int k=0; k<nbIterations; k++){
+        for(int i=0; i<nbParticles; i++){
+            for(int j=0; j<i; j++){
+                if(distance(this->particles[i].pos, this->particles[j].pos) <= (this->particles[i].radius + this->particles[j].radius)){
+                    // printf("collision detected\n");
+                    ParticleCollisionConstraint constraint = ParticleCollisionConstraint(&this->particles[i], &this->particles[j]);
+                    constraint.resolve();
+
+
+                }
+            }
+
+        }
+
+        for(auto link : linkedParticles){
+            if(link.size() >= 2){
+                ParticleLinkConstraint linkConstraint = ParticleLinkConstraint(link , nbIterations);
+                printf("linked to : %d\n", (int)link.size());
+                linkConstraint.resolve();
+            }
+
+        }
+
+
+    }
 }
 
-Vec2 prodScalaire(double l, Vec2 p){
-    Vec2 p3 = {};
-    p3.x = p.x*l;
-    p3.y = p.y*l;
-    return p3;
-}
 
 
-void Context::checkContacts(){
-    this -> 
-}
+
+
+
 
 
 
