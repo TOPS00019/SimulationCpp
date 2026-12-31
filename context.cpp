@@ -90,17 +90,7 @@ Vec2 prodScalaire(double l, Vec2 p){
 
 
 void Context::checkContacts(){
-    for(int i=0; i<this->nbParticles; i++){
-        for(int j=0; j<i ; j++){
-            if(distance(this->particles[i]->pos, this->particles[j]->pos) <= this->particles[i]->radius + this->particles[j]->radius){
-                Vec2 P1 = this->particles[i]->pos;
-                Vec2 P2 = this->particles[j]->pos;
-                Vec2 n = diff(P1, P2);
-                n = prodScalaire(n.norm(), n);
-
-            }
-        }
-        }
+    this -> 
 }
 
 

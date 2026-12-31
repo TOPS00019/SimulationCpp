@@ -8,7 +8,7 @@ class SphereCollider : public MyCollider
 {
 public:
     SphereCollider(Vec2 position, double r);
-    StaticConstraint checkContact(const Particle& particle);
+    void checkContact(const Particle& particle);
 
 private:
     Vec2 pos;
