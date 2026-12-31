@@ -1,9 +1,10 @@
 #ifndef CONTEXT_H
 #define CONTEXT_H
 
-#include "particle.h"
+
 #include "spherecollider.h"
-#include "plancollider.h"
+#include "rectanglecollider.h"
+#include <vector>
 
 #include <QOpenGLWidget>
 #include <QTimer>
@@ -17,10 +18,14 @@ public:
 
     void updatePhysicalSystem();
     void createParticle(Vec2 pos);
-    int nbParticles = 0;
-    Particle* particles[100];
-    SphereCollider* sphereColliders[10];
-    PlanCollider* planColliders[10];
+    void createRectangle(Vec2 p1, Vec2 p2, Vec2 p3, Vec2 p4);
+    void createLinkedParticles(int n, Vec2 pos);
+
+
+    std::vector<Particle> particles;
+
+    std::vector<SphereCollider> sphereColliders;
+    std::vector<RectangleCollider> rectangleColliders;
 
 
 private:
@@ -29,7 +34,7 @@ private:
     void dampVelocities(float dt);
     void updateExpectedPosition(float dt);
     void updateVelocityAndPosition(float dt);
-    void checkContacts();
+    void checkCollisions();
 
 
     QTimer time;

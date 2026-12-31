@@ -2,6 +2,10 @@
 #define PARTICLE_H
 
 #include <cmath>
+#include <vector>
+
+class ParticleCollisionConstraint;
+
 
 struct Vec2{
     double x;
@@ -32,6 +36,13 @@ struct Vec2{
         return this->x*other.x + this->y*other.y;
     }
 
+    Vec2 toGlobal(){
+        Vec2 tmp = {};
+        tmp.x = this->x;
+        tmp.y = -this->y;
+        return tmp;
+    }
+
 };
 
 class Particle
@@ -40,11 +51,14 @@ public:
     Particle();
     Particle(Vec2 position, Vec2 velocity);
     ~Particle();
+    void limitSpeed(double maxSpeed);
 
+    std::vector<int> links;
     Vec2 pos;
     Vec2 velocity;
     float radius;
     float mass;
+
 
 
 };
